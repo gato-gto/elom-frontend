@@ -180,6 +180,12 @@
 
             <!-- F-1142: НДС — помощник ввода (в БД хранится цена с НДС, ставка не хранится) -->
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3" data-testid="vat-controls">
+              <!-- F-1143: позиции по фото документа (предпросмотр → подтверждение → подстановка в эту форму) -->
+              <!-- ревью-33 M6: как «Добавить позицию» — не в выполненную закупку и не во время сохранения -->
+              <button v-if="canAddItems" type="button" class="btn btn-sm btn-outline" data-testid="fill-by-photo"
+                      :disabled="disabled || saving" @click="recognizeOpen = true">
+                Заполнить по фото
+              </button>
               <!-- ревью-32: select не внутри DaisyUI .label — иначе наследует цвет 60 % (контраст ниже AA) -->
               <div class="flex items-center gap-2">
                 <label for="purchase-vat-rate" class="text-sm">НДС</label>
@@ -536,6 +542,9 @@
       </template>
     </GenericForm>
 
+    <RecognizePhotoModal v-model="recognizeOpen" :supplier-id="currentSupplier" :units="units"
+                         :existing-material-ids="addedMaterialIds" @apply="onRecognizedApply" />
+
     <!-- Modal для подтверждения новых материалов -->
     <!-- F-881: @close ОБЯЗАТЕЛЕН — крестик/Escape эмитят 'close', но НЕ вызывают кнопочные
          обработчики; без него newMaterialsConfirmResolve оставался неразрешённым → сабмит висел
@@ -611,6 +620,7 @@ import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useItemsForm } from '@/composables/useItemsForm'
 import type { BaseItem } from '@/composables/useItemsForm'
 import api from '@/api/client'
+import RecognizePhotoModal, { type AppliedRow } from '@/components/RecognizePhotoModal.vue'
 import { calculateItemAmount, calculatePurchaseTotal } from '@/utils/calculations'
 import { DEFAULT_VAT_RATE, VAT_RATES, grossToNetPrice, isInvalidDecimal, lineVatIncluded, netToGrossPrice, totalVatIncluded } from '@/utils/vat'  // F-1142
 import { shouldWarnCompletedWithoutReport } from './completionWarning'
@@ -799,6 +809,7 @@ interface PurchaseItem extends BaseItem {
   isNewMaterial?: boolean
   price_net?: string   // F-1142: цена без НДС — только помощник ввода (в БД уходит price = цена с НДС)
   net_touched?: boolean   // F-1142: цену без НДС ввёл человек (а не подставили из цены с НДС)
+  doc_name?: string       // F-1143: строка подставлена по фото — название, как в документе (для памяти соответствий)
 }
 
 // F-1142 · НДС (владелец 28.11): галочка «Цены без НДС» — вводим цену без НДС, цена с НДС считается; колонка «НДС»
@@ -845,6 +856,60 @@ function onVatRateChange() {
     }
   }
   // «без НДС»: галочка и колонка «без НДС» спрятаны (netShown), но режим помнится — 0 → 12 снова даст цену × 1,12
+}
+
+// F-1143 · «Заполнить по фото»: подтверждённые в предпросмотре строки → позиции формы (цены — с НДС, как в БД).
+// Заполненные строки формы остаются, пустые заготовки уходят; фото документа прикладывается фотоинструкцией.
+const recognizeOpen = ref(false)
+const currentSupplier = ref<number | null>(props.initial?.supplier ?? null)
+// подписи распознанных названий (сервер примет в память только их); таблицу снимают частями — подписей несколько
+const recognizeTokens = ref<string[]>([])
+// фотоинструкция принимает только эти форматы и до 10 МБ (PurchasePhoto) — иное фото документа не прикладываем
+const INSTRUCTION_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const INSTRUCTION_PHOTO_MAX = 10 * 1024 * 1024
+
+function onRecognizedApply(rows: AppliedRow[], meta: { vatRate: number | null; file: File | null; token?: string }) {
+  const kept = items.value.filter((it) => !isEmptyPurchaseItem(it))
+  const added: PurchaseItem[] = rows.map((r) => ({
+    _k: Math.random().toString(36).slice(2, 11),
+    material: r.material ?? undefined,
+    material_name: r.material_name ?? undefined,
+    unit: r.unit,
+    quantity: r.quantity,
+    amount: '0',
+    price: r.price,
+    total: 0,
+    isNewMaterial: r.material === null,
+    doc_name: r.doc_name,
+  }))
+  items.value.splice(0, items.value.length, ...kept, ...added)
+  items.value.forEach((it) => recalc(it))
+  vatNetMode.value = false   // распознанные цены уже с НДС
+  if (meta.vatRate !== null && (VAT_RATES as readonly number[]).includes(meta.vatRate)) { vatRate.value = meta.vatRate }
+  if (meta.token) { recognizeTokens.value.push(meta.token) }
+  // ревью-33 L8: фото документа — фотоинструкцией, если подходит (иначе после сохранения был бы тост об ошибке)
+  const photoOk = !!meta.file && INSTRUCTION_PHOTO_TYPES.includes(meta.file.type) && meta.file.size <= INSTRUCTION_PHOTO_MAX
+  if (meta.file && photoOk) { instructionPhotos.value.push(meta.file) }
+  ui.toast({
+    type: 'success',
+    text: `Подставлено позиций: ${rows.length} — проверьте и сохраните закупку`
+      + (meta.file && !photoOk ? '. Фото документа не приложено (нужен JPEG/PNG/WebP до 10 МБ)' : ''),
+  })
+}
+
+/** После сохранения: пары «название в документе → материал» в память соответствий (ошибка — не мешает закупке). */
+async function confirmRecognized(purchaseId: number) {
+  const pairs = items.value
+    .filter((it) => it.doc_name && !isEmptyPurchaseItem(it))
+    .map((it) => (it.material
+      ? { doc_name: it.doc_name, material: it.material }
+      : { doc_name: it.doc_name, material_name: it.material_name }))
+  if (!pairs.length || !recognizeTokens.value.length) { return }
+  try {
+    await api.post(`/purchases/${purchaseId}/recognize-confirm/`, { pairs, tokens: recognizeTokens.value.slice(-20) })
+  } catch (e) {
+    if (import.meta.env.DEV) { console.warn('F-1143: память соответствий не сохранена', e) }
+  }
 }
 
 function lineVat(item: PurchaseItem): number {
@@ -1369,6 +1434,7 @@ async function onSaved(data: PurchaseRequest) {
     
     // 3. Создание или обновление закупки
     const purchaseId = await createOrUpdatePurchase(purchaseData)
+    await confirmRecognized(purchaseId)   // F-1143: память соответствий (строки, подставленные по фото)
     
     // 4. Загрузка фотоинструкций
     if (instructionPhotos.value.length > 0) {
@@ -1629,6 +1695,9 @@ function onFieldChange(key: string, value: any) {
   // F-643 (#28): зеркалим object/date в formData → live-предупреждение о закрытом периоде.
   if (key === 'object' || key === 'date') {
     Object.assign(formData.value, { [key]: value })
+  }
+  if (key === 'supplier') {   // F-1143: поставщик — для памяти соответствий при распознавании фото
+    currentSupplier.value = Number(value) || null
   }
   // F-984: автоподстановка «Ответственного» из выбранного объекта (для руководства). Пишем в ВНУТРЕННИЙ
   // form GenericForm через exposed setFieldValue (F-982/983: запись в PurchaseForm.formData поле не меняла —

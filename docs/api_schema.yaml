@@ -4373,6 +4373,44 @@ paths:
           description: Uploaded
         '400':
           description: Archived purchase is read-only
+  /api/v1/purchases/{id}/recognize-confirm/:
+    post:
+      operationId: purchases_recognize_confirm_create
+      description: 'После сохранения закупки, заполненной по фото: pairs = [{doc_name,
+        material}]. Пишутся только материалы, которые есть в позициях этой закупки
+        (новый — по material_name); поставщик — поставщик закупки.'
+      summary: 'F-1143: запомнить подтверждённые соответствия «название в документе
+        → материал»'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this purchase.
+        required: true
+      tags:
+      - Purchases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseRecognizeConfirmRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseRecognizeConfirmRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseRecognizeConfirmRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRecognizeConfirmResponse'
+          description: ''
   /api/v1/purchases/{id}/reject/:
     post:
       operationId: purchases_reject
@@ -4595,6 +4633,28 @@ paths:
           description: Файл не предоставлен или поврежден
         '401':
           description: Не авторизован
+  /api/v1/purchases/recognize/:
+    post:
+      operationId: purchases_recognize_create
+      description: 'multipart: file — фото/скан документа; supplier — id поставщика
+        (для памяти соответствий); whole_page=1 — таблица не найдена, отправить лист
+        целиком (после согласия человека). Ничего не сохраняет: ответ — предпросмотр
+        для формы закупки.'
+      summary: 'F-1143: распознать позиции по фото документа'
+      tags:
+      - Purchases
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseRecognizeRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: table_found, page_flattened, summary, items[] — строки с предложениями
+            материалов; или needs_confirmation
   /api/v1/purchases/stats/:
     get:
       operationId: purchases_stats_retrieve
@@ -9085,6 +9145,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:
@@ -9114,6 +9175,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:
@@ -9421,6 +9483,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
       required:
       - amount
       - contribution
@@ -10905,6 +10968,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
     PatchedEmployeeRequest:
@@ -11312,6 +11376,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
           default: 0
           description: ID первоисточника (PurchaseItem.id или WriteOff.id)
         responsible:
@@ -11404,6 +11469,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
     PatchedWorkItemRequest:
@@ -11429,6 +11495,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
     PatchedWriteOffRequest:
@@ -11986,6 +12053,45 @@ components:
       required:
       - file
       - purchase
+    PurchaseRecognizeConfirmRequestRequest:
+      type: object
+      properties:
+        pairs:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        tokens:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: подписи распознаваний (до 20)
+      required:
+      - pairs
+      - tokens
+    PurchaseRecognizeConfirmResponse:
+      type: object
+      properties:
+        saved:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - saved
+      - skipped
+    PurchaseRecognizeRequestRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        supplier:
+          type: integer
+        whole_page:
+          type: boolean
+      required:
+      - file
     PurchaseRequest:
       type: object
       description: Проставляет created_by/updated_by из request.user. Подмешивать
@@ -12440,6 +12546,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
           default: 0
           description: ID первоисточника (PurchaseItem.id или WriteOff.id)
         responsible:
@@ -12536,6 +12643,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
           default: 0
           description: ID первоисточника (PurchaseItem.id или WriteOff.id)
         responsible:
@@ -13247,6 +13355,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
         children_count:
@@ -13275,6 +13384,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:
@@ -13313,6 +13423,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:
@@ -13390,6 +13501,7 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:
