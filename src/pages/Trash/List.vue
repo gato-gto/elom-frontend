@@ -8,6 +8,36 @@
       :show-create="false"
     />
 
+    <!-- F-1149 (владелец: «лучше спросить, удалить ли — они сироты; понятно и компактно»): материалы, созданные при
+         вводе закупок и оставшиеся без связей после очистки корзины. Только мастер-аккаунт. -->
+    <div v-if="master && store.orphans.length" data-test="orphans-banner"
+         class="rounded-lg border border-base-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- ревью-37 р2: всё оставлено — строка приглушена, но вход в список остаётся (ошибочное «Оставить» обратимо) -->
+      <span v-if="pending.length" class="text-sm">Материалы без связей: {{ pending.length }}</span>
+      <span v-else class="text-sm text-muted">Оставлены материалы без связей: {{ store.orphans.length }}</span>
+      <button class="btn btn-sm" :class="pending.length ? 'btn-outline' : 'btn-ghost'" data-test="orphans-open"
+              :disabled="busy" @click="openOrphans()">Разобрать</button>
+    </div>
+
+    <Modal v-model="orphansOpen" title="Материалы без связей" size="lg">
+      <p class="text-sm text-muted mb-3">Созданы при вводе закупок, нигде не используются. Удалить?</p>
+      <ul class="max-h-80 overflow-auto divide-y divide-base-300" data-test="orphans-list">
+        <li v-for="o in store.orphans" :key="o.id" class="py-2">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input v-model="picked" type="checkbox" class="checkbox checkbox-sm mt-0.5" :value="o.id"
+                   :data-test="`orphan-${o.id}`" />
+            <span class="min-w-0 break-words">{{ o.name }}<span class="text-xs text-muted">{{ details(o) }}</span></span>
+          </label>
+        </li>
+      </ul>
+      <div class="flex flex-wrap justify-end gap-2 mt-4">
+        <button class="btn btn-outline" data-test="orphans-keep" :disabled="busy" @click="keep">Оставить</button>
+        <button class="btn btn-error" data-test="orphans-delete" :disabled="busy || !picked.length" @click="deleteOrphans">
+          Удалить ({{ picked.length }})
+        </button>
+      </div>
+    </Modal>
+
     <section class="rounded-lg border border-base-300 overflow-hidden">
       <div class="px-4 py-3 border-b border-base-300 flex items-center justify-between">
         <h2 class="text-sm font-medium">Документы в корзине</h2>
@@ -74,18 +104,81 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useTrashStore, type TrashRow } from '@/stores/trash'
+import { computed, onMounted, ref } from 'vue'
+import { useTrashStore, type OrphanMaterial, type TrashRow } from '@/stores/trash'
+import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { parseApiError } from '@/utils/errorHandler'
 import { formatDate, formatDateTime } from '@/utils/formatters'
 import ListHeader from '@/components/ListHeader.vue'
+import Modal from '@/components/Modal.vue'
 import { useResponsiveTable } from '@/composables/useResponsiveTable'
 
 const store = useTrashStore()
 const { isMobile } = useResponsiveTable()
 const ui = useUiStore()
+const auth = useAuthStore()
 const busy = ref(false)
+const master = computed(() => auth.me?.is_superuser === true)
+
+// F-1149: сироты — спрашиваем. «Оставить» запоминается в этом браузере (ревью-37 LOW-6): оставленные не считаются
+// в строке и не отмечаются снова. Отмечены по умолчанию — не оставленные и без фото.
+const KEPT_KEY = 'elom.trash.keptOrphans'
+function readKept(): Set<number> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEPT_KEY) || '[]')
+    return new Set(Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x)) : [])
+  } catch { return new Set() }
+}
+const kept = ref<Set<number>>(readKept())
+function remember(ids: number[]) {
+  kept.value = new Set([...kept.value, ...ids].filter(id => store.orphans.some(o => o.id === id)))
+  try { localStorage.setItem(KEPT_KEY, JSON.stringify([...kept.value])) } catch { /* приватный режим — без памяти */ }
+}
+const pending = computed(() => store.orphans.filter(o => !kept.value.has(o.id)))
+const sameName = computed(() => {
+  const n = new Map<string, number>()
+  for (const o of store.orphans) { n.set(o.name, (n.get(o.name) ?? 0) + 1) }
+  return n
+})
+function details(o: OrphanMaterial): string {
+  return [o.unit_code, (sameName.value.get(o.name) ?? 0) > 1 ? o.sku : '', o.has_photo ? 'фото' : '']
+    .filter(Boolean).map(x => `, ${x}`).join('')
+}
+
+const orphansOpen = ref(false)
+const picked = ref<number[]>([])
+
+function openOrphans(ids?: number[]) {
+  const pool = ids ?? pending.value.map(o => o.id)
+  picked.value = store.orphans.filter(o => pool.includes(o.id) && !o.has_photo).map(o => o.id)
+  orphansOpen.value = true
+}
+
+function keep() {
+  remember(store.orphans.map(o => o.id))
+  orphansOpen.value = false
+}
+
+async function loadOrphans() {
+  if (master.value) { await store.fetchOrphans().catch(() => {}) }
+}
+
+async function deleteOrphans() {
+  busy.value = true
+  const shown = store.orphans.map(o => o.id)
+  const chosen = [...picked.value]
+  try {
+    const r = await store.deleteOrphans(chosen)
+    ui.toast({ type: 'success', text: r.skipped ? `Удалено: ${r.deleted}, не удалено: ${r.skipped}` : `Удалено: ${r.deleted}` })
+    remember(shown.filter(id => !chosen.includes(id)))   // не отмеченные — оставлены
+    orphansOpen.value = false
+  } catch (e) {
+    ui.toast({ type: 'error', text: parseApiError(e).detail || 'Не удалось удалить' })
+  } finally {
+    busy.value = false
+  }
+}
 
 async function restore(r: TrashRow) {
   busy.value = true
@@ -109,13 +202,19 @@ async function purge(r: TrashRow) {
   } catch (e) {
     ui.toast({ type: 'error', text: parseApiError(e).detail || 'Не удалось удалить' })
     await store.fetchList().catch(() => {})
+    return
   } finally {
     busy.value = false
   }
+  // после очистки закупки её материалы могли остаться без связей — сразу спросить про новые
+  const before = new Set(store.orphans.map(o => o.id))
+  await loadOrphans()
+  const fresh = store.orphans.map(o => o.id).filter(id => !before.has(id) && !kept.value.has(id))
+  if (fresh.length) { openOrphans(fresh) }
 }
 
 async function refresh() {
-  await store.fetchList().catch(() => {})
+  await Promise.all([store.fetchList().catch(() => {}), loadOrphans()])
 }
 
 onMounted(refresh)

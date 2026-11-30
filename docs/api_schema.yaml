@@ -7669,6 +7669,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrashRestored'
           description: ''
+  /api/v1/trash/orphan-materials/:
+    get:
+      operationId: trash_orphan_materials_retrieve
+      description: |-
+        F-1149: материалы-сироты из формы закупки (purchases/form_materials.py) — список и удаление выбранных.
+        Только мастер-аккаунт (как окончательное удаление).
+      summary: Материалы без связей, созданные при вводе закупок (мастер-аккаунт)
+      tags:
+      - Trash
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrashOrphanMaterials'
+          description: ''
+  /api/v1/trash/orphan-materials/delete/:
+    post:
+      operationId: trash_orphan_materials_delete_create
+      summary: Удалить выбранные материалы без связей (мастер-аккаунт)
+      tags:
+      - Trash
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrashOrphanMaterialsDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TrashOrphanMaterialsDeleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TrashOrphanMaterialsDeleteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrashOrphanMaterialsDeleted'
+          description: ''
   /api/v1/units/:
     get:
       operationId: units_list
@@ -13150,6 +13195,53 @@ components:
       required:
       - items
       - retention_days
+    TrashOrphanMaterial:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        unit_code:
+          type: string
+        has_photo:
+          type: boolean
+      required:
+      - has_photo
+      - id
+      - name
+      - sku
+      - unit_code
+    TrashOrphanMaterials:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrashOrphanMaterial'
+      required:
+      - items
+    TrashOrphanMaterialsDeleteRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - ids
+    TrashOrphanMaterialsDeleted:
+      type: object
+      properties:
+        deleted:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - deleted
+      - skipped
     TrashRestored:
       type: object
       properties:

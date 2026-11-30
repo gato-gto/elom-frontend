@@ -19,6 +19,8 @@ export interface TrashRow {
   can_purge: boolean      // только мастер-аккаунт
 }
 
+export interface OrphanMaterial { id: number; name: string; sku: string; unit_code: string; has_photo: boolean }
+
 export const useTrashStore = defineStore('trash', () => {
   const items = ref<TrashRow[]>([])
   const retentionDays = ref(7)
@@ -57,5 +59,24 @@ export const useTrashStore = defineStore('trash', () => {
     drop(row)
   }
 
-  return { items, retentionDays, loading, error, fetchList, restore, purge }
+  /** F-1149: материалы без связей, созданные при вводе закупок (сироты после очистки корзины) — мастер-аккаунт. */
+  const orphans = ref<OrphanMaterial[]>([])
+
+  async function fetchOrphans(): Promise<OrphanMaterial[]> {
+    const { data } = await api.get(endpoints.trash.orphans)
+    orphans.value = Array.isArray(data?.items) ? data.items : []
+    return orphans.value
+  }
+
+  /** Удалить выбранные; сервер перепроверяет — снова используемые пропускает (skipped). */
+  async function deleteOrphans(ids: number[]): Promise<{ deleted: number; skipped: number }> {
+    try {
+      const { data } = await api.post(endpoints.trash.orphansDelete, { ids })
+      return { deleted: Number(data?.deleted) || 0, skipped: Number(data?.skipped) || 0 }
+    } finally {
+      await fetchOrphans().catch(() => {})   // ревью-37 LOW-7: и после сбоя — сервер мог успеть удалить
+    }
+  }
+
+  return { items, retentionDays, loading, error, fetchList, restore, purge, orphans, fetchOrphans, deleteOrphans }
 })

@@ -124,6 +124,9 @@ export const endpoints = {
         list: join('/trash/'),
         restore: (kind: 'purchases' | 'writeoffs', id: number) => join(`/trash/${kind}/${id}/restore/`),
         purge: (kind: 'purchases' | 'writeoffs', id: number) => join(`/trash/${kind}/${id}/`),
+        // F-1149: материалы без связей, созданные при вводе закупок (мастер-аккаунт)
+        orphans: join('/trash/orphan-materials/'),
+        orphansDelete: join('/trash/orphan-materials/delete/'),
     },
 
     // Tools endpoints
