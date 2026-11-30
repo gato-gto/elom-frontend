@@ -228,7 +228,6 @@
                       :placeholder="isEdit ? '— выберите материал —' : '— выберите или введите материал —'"
                       size="sm"
                       :class="{ 'border-error': getItemFieldError(idx, 'material') }"
-                      :is-success="!!(it.isNewMaterial && it.material_name && !getItemFieldError(idx, 'material'))"
                       :exclude-materials="addedMaterialIds.filter(id => id !== it.material)"
                       :allow-custom="true"
                       @change="onMaterialChange(it, $event)"
@@ -254,7 +253,6 @@
                         class="select select-bordered select-sm w-full"
                         :class="[
                           { 'select-error': getItemFieldError(idx, 'unit') },
-                          { 'select-success': it.isNewMaterial && it.material_name && it.unit && it.unit > 0 && !getItemFieldError(idx, 'unit') }
                         ]"
                         :disabled="!it.isNewMaterial"
                       >
@@ -375,7 +373,6 @@
                         :placeholder="isEdit ? '— выберите материал —' : '— выберите или введите материал —'"
                         size="sm"
                         :class="{ 'border-error': getItemFieldError(idx, 'material') }"
-                        :is-success="!!(it.isNewMaterial && it.material_name && !getItemFieldError(idx, 'material'))"
                         :exclude-materials="addedMaterialIds.filter(id => id !== it.material)"
                         :allow-custom="true"
                         @change="onMaterialChange(it, $event)"
@@ -404,7 +401,6 @@
                         class="select select-bordered select-sm w-full"
                         :class="[
                           { 'select-error': getItemFieldError(idx, 'unit') },
-                          { 'select-success': it.isNewMaterial && it.material_name && it.unit && it.unit > 0 && !getItemFieldError(idx, 'unit') }
                         ]"
                         :disabled="!it.isNewMaterial"
                       >

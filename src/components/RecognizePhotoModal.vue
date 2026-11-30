@@ -64,23 +64,29 @@
             </div>
             <div class="grid gap-1">
               <label class="sr-only" :for="`recognize-choice-${i}`">Материал для строки {{ i + 1 }}</label>
+              <!-- F-1147: точное совпадение — зелёная рамка без текста; не уверены — жёлтая + текст; нужен выбор — красная -->
               <select :id="`recognize-choice-${i}`" v-model="r.choice" class="select select-bordered select-sm w-full"
+                      :class="MARK_CLASS[mark(r)]" :title="chosenMaterial(r)?.name"
                       :data-testid="`recognize-choice-${i}`">
                 <option value="" disabled>— выберите материал —</option>
-                <option v-if="r.src.material" :value="`m:${r.src.material.id}`">✓ {{ r.src.material.name }}</option>
+                <!-- «✓» — уверены; «≈» — проверьте (память другого поставщика, похожие): знак, а не только цвет -->
+                <option v-if="r.src.material" :value="`m:${r.src.material.id}`">{{ r.src.match === 'alias' ? '≈' : '✓' }} {{ r.src.material.name }}</option>
                 <option v-for="c in r.src.candidates" :key="c.id" :value="`m:${c.id}`">≈ {{ c.name }} ({{ Math.round(c.score * 100) }} %)</option>
                 <option value="new">Новый материал (как в документе)</option>
                 <option value="search">Найти в справочнике…</option>
                 <option value="skip">Пропустить строку</option>
               </select>
-              <!-- §6b: нативный select обрезает длинное — полное название и откуда предложение — строкой под ним -->
-              <p v-if="choiceNote(r)" class="text-xs text-muted break-words" :data-testid="`recognize-note-${i}`">{{ choiceNote(r) }}</p>
+              <!-- §6b: нативный select обрезает длинное — полное название строкой под ним, но только у «проверьте» и нового
+                   (F-1147, владелец: у точного совпадения текста нет; название документа — в заголовке строки, на
+                   десктопе — подсказка title) -->
+              <p v-if="choiceNote(r)" class="text-xs break-words" :class="mark(r) === 'check' ? 'text-warning' : 'text-muted'"
+                 :data-testid="`recognize-note-${i}`">{{ choiceNote(r) }}</p>
               <MaterialSearchSelect v-if="r.choice === 'search'" v-model="r.searched" size="sm"
                                     placeholder="— начните вводить название —" @change="(m) => onSearched(r, m)" />
               <div v-if="r.choice === 'new'" class="flex items-center gap-2">
                 <label class="text-xs text-muted" :for="`recognize-unit-${i}`">Единица</label>
                 <select :id="`recognize-unit-${i}`" v-model.number="r.unit" class="select select-bordered select-sm"
-                        :data-testid="`recognize-unit-${i}`">
+                        :class="{ 'select-error': !r.unit }" :data-testid="`recognize-unit-${i}`">
                   <option :value="0">— выберите —</option>
                   <option v-for="u in units" :key="u.id" :value="u.id">{{ u.code }}</option>
                 </select>
@@ -228,26 +234,42 @@ function onSearched(r: UiRow, m: { id: number; default_unit?: number | null } | 
   r.searchedUnit = m?.default_unit ?? 0
 }
 
-function matchLabel(m: RecognizedRow['match']): string {
-  return m === 'alias_supplier' ? 'запомнено у этого поставщика'
-    : m === 'alias' ? 'запомнено у другого поставщика — проверьте' : 'совпало по названию'
+/** F-1147: подсветка выбора материала. ok — материал найден точно (название или память этого поставщика; можно ли
+ *  подставить саму строку — отдельно, rowProblem: нет количества/цены — красный текст); check — не уверены (память
+ *  другого поставщика, выбран похожий); error — нужен выбор (в т. ч. поиск без выбранного) или материал уже занят
+ *  (другая строка, позиции формы); '' — новый, пропуск, найденный поиском (выбран человеком). */
+type Mark = 'ok' | 'check' | 'error' | ''
+const MARK_CLASS: Record<Mark, string> = { ok: 'select-success', check: 'select-warning', error: 'select-error', '': '' }
+
+function mark(r: UiRow): Mark {
+  if (r.choice === '' || (r.choice === 'search' && !r.searched)) { return 'error' }
+  if (r.choice === 'skip') { return '' }
+  if (conflict(r)) { return 'error' }
+  const m = chosenMaterial(r)
+  if (!m) { return '' }
+  const sure = r.src.material?.id === m.id && (r.src.match === 'name' || r.src.match === 'alias_supplier')
+  return sure ? 'ok' : 'check'
 }
 
+/** Текст под выбором — только когда есть что сказать: «не уверены» (с полным названием — §6b) и новый материал. */
 function choiceNote(r: UiRow): string {
   if (r.choice === 'new') { return `Будет создан материал «${r.src.doc_name}»` }
   const m = chosenMaterial(r)
-  if (!m) { return '' }
-  const why = r.src.material?.id === m.id ? matchLabel(r.src.match) : 'похожее название — проверьте'
+  if (!m || mark(r) !== 'check') { return '' }
+  const why = r.src.material?.id === m.id ? 'запомнено у другого поставщика — проверьте' : 'похожее название — проверьте'
   return `${m.name} (${m.unit_code}) — ${why}`
 }
 
 /** Единица выбранного материала ≠ единице в документе (F-802: количество — в единице материала, пересчёта нет). */
 function unitNote(r: UiRow): string {
-  if (r.choice === 'skip' || r.src.unit === null) { return '' }
+  if (r.choice === 'skip') { return '' }
   let unitId: number | null = null
   if (r.choice === 'search') { unitId = r.searched ? r.searchedUnit || null : null }
   else { unitId = chosenMaterial(r)?.unit ?? null }
   if (!unitId || unitId === r.src.unit) { return '' }
+  // ревью-36 MED-2: единица документа не нашлась в справочнике («ящик») — у зелёной строки единица материала иначе
+  // нигде не видна, а количество уйдёт в ней (F-802, без пересчёта)
+  if (r.src.unit === null && !r.src.doc_unit) { return '' }
   const code = props.units.find((u) => u.id === unitId)?.code ?? '?'
   return `В документе «${r.src.doc_unit}», у материала — «${code}»: количество вводится в единице материала — проверьте`
 }
@@ -263,15 +285,23 @@ function rowProblem(r: UiRow): string {
   if (!r.src.quantity) { return 'Нет количества — строку нельзя подставить (пропустите или введите вручную в форме)' }
   if (r.src.price === null) { return 'Нет цены — строку нельзя подставить' }
   if (r.choice === '') { return 'Выберите материал из справочника, новый материал или «Пропустить строку»' }
-  const mid = r.choice === 'search' ? r.searched : chosenMaterial(r)?.id
-  if (mid && (props.existingMaterialIds ?? []).includes(mid)) {
-    return 'Этот материал уже есть в позициях формы — поправьте количество там или пропустите строку'
-  }
-  if (mid && chosen.value.some((o) => o !== r && (o.choice === 'search' ? o.searched : chosenMaterial(o)?.id) === mid)) {
-    return 'Этот материал выбран и в другой строке — в закупке он может быть только один раз (сложите количество или пропустите строку)'
-  }
+  const c = conflict(r)
+  if (c) { return c }
   if (r.choice === 'new' && !r.unit) { return 'Выберите единицу нового материала' }
   if (r.choice === 'search' && !r.searched) { return 'Выберите материал из справочника' }
+  return ''
+}
+
+/** Выбранный материал уже занят: есть в позициях формы или выбран в другой строке (в закупке — один раз). */
+function conflict(r: UiRow): string {
+  const mid = r.choice === 'search' ? r.searched : chosenMaterial(r)?.id
+  if (!mid) { return '' }
+  if ((props.existingMaterialIds ?? []).includes(mid)) {
+    return 'Этот материал уже есть в позициях формы — поправьте количество там или пропустите строку'
+  }
+  if (chosen.value.some((o) => o !== r && (o.choice === 'search' ? o.searched : chosenMaterial(o)?.id) === mid)) {
+    return 'Этот материал выбран и в другой строке — в закупке он может быть только один раз (сложите количество или пропустите строку)'
+  }
   return ''
 }
 

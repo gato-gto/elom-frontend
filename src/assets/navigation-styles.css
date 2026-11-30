@@ -1088,9 +1088,9 @@
   }
 
   .toast .alert-success {
-    border-color: hsl(var(--color-success)) !important;
-    background-color: color-mix(in oklab, hsl(var(--color-success)) 12%, hsl(var(--b1))) !important;
-    color: hsl(var(--color-success)) !important;  /* F-313: 5.9:1 на тинте (L28) */
+    border-color: var(--color-success) !important;
+    background-color: color-mix(in oklab, var(--color-success) 12%, hsl(var(--b1))) !important;
+    color: var(--color-success) !important;  /* F-313: 5.9:1 на тинте (L28) */
   }
   
   .toast .alert-info {

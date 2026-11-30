@@ -354,6 +354,36 @@
   background-color: hsl(var(--p));
 }
 
+/* F-1147: успех и «проверьте» — так же, как ошибка. Правило F-313 выше (вне @layer) перебивало варианты DaisyUI
+   (@layer): зелёная/жёлтая рамка не появлялась нигде. Порядок: success → warning → error (при двух классах на поле
+   побеждает последний — ошибка). Фокус: рамка остаётся цвета состояния, видимость фокуса — кольцо основного цвета
+   (outline у полей снят F-313). Страж — src/test/fieldStateGuard.test.ts. */
+.input-success,
+.textarea-success,
+.select-success {
+  border-color: var(--color-success);
+}
+
+.input-success:focus,
+.textarea-success:focus,
+.select-success:focus {
+  box-shadow: 0 0 0 2px hsl(var(--p) / 0.45);
+  border-color: var(--color-success);
+}
+
+.input-warning,
+.textarea-warning,
+.select-warning {
+  border-color: var(--color-warning);
+}
+
+.input-warning:focus,
+.textarea-warning:focus,
+.select-warning:focus {
+  box-shadow: 0 0 0 2px hsl(var(--p) / 0.45);
+  border-color: var(--color-warning);
+}
+
 /* Ошибки в формах */
 .input-error,
 .textarea-error,
@@ -366,6 +396,21 @@
 .select-error:focus {
   box-shadow: 0 0 0 2px hsl(var(--er) / 0.2);
   border-color: hsl(var(--er));
+}
+
+/* F-1147 ревью-36 р2 LOW-3: у цветных полей рамка при фокусе не меняется (она — сигнал состояния), а кольцо бледное
+   (< 3:1) — фокус с клавиатуры виден контуром основного цвета. :focus-visible — на тап (iOS) контур не рисуем. */
+.input-success:focus-visible,
+.textarea-success:focus-visible,
+.select-success:focus-visible,
+.input-warning:focus-visible,
+.textarea-warning:focus-visible,
+.select-warning:focus-visible,
+.input-error:focus-visible,
+.textarea-error:focus-visible,
+.select-error:focus-visible {
+  outline: 2px solid hsl(var(--p));
+  outline-offset: 2px;
 }
 
 /* ============================================

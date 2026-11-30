@@ -70,7 +70,8 @@ describe('RecognizePhotoModal (F-1143)', () => {
     expect(w.findAll('[data-testid="recognize-rows"] > li')).toHaveLength(3)
     // предложение памяти выбрано сразу; без точного совпадения — явный выбор (ревью-33 L12: не «новый» по умолчанию)
     expect((sel(w, 0).element as HTMLSelectElement).value).toBe('m:7')
-    expect(w.find('[data-testid="recognize-note-0"]').text()).toBe('Кабель ВВГнг(А)-LS 3х4 (м) — запомнено у этого поставщика')
+    expect(sel(w, 0).classes()).toContain('select-success')                 // F-1147: успех — рамка, без текста
+    expect(w.find('[data-testid="recognize-note-0"]').exists()).toBe(false)
     expect((sel(w, 1).element as HTMLSelectElement).value).toBe('')
     expect(sel(w, 1).text()).toContain('≈ Труба гофрированная ПВХ 20 мм (71 %)')
     expect(w.text()).toContain('Выберите материал из справочника, новый материал или «Пропустить строку»')
@@ -170,6 +171,128 @@ describe('RecognizePhotoModal (F-1143)', () => {
     await pickFile(w, 'big.jpg', 21 * 1024 * 1024)
     expect(post).not.toHaveBeenCalled()
     expect(w.find('[data-testid="recognize-error"]').text()).toContain('Файл больше 20 МБ')
+  })
+
+  // F-1147 (владелец 30.11): «вместо текста поле подсветить зелёным при успешном, если не успешно — текст»
+  const MARKS = ['select-success', 'select-warning', 'select-error']
+  const marks = (w: W, i: number) => sel(w, i).classes().filter((c) => MARKS.includes(c))
+  const note = (w: W, i: number) => w.find(`[data-testid="recognize-note-${i}"]`)
+
+  it('F-1147: точное совпадение (название или память этого поставщика) — зелёная рамка, текста нет', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [
+      RESULT.items[0],                                                            // запомнено у этого поставщика
+      row({ doc_name: 'Хомут 4,8x200', material: mat(9, 'Хомут 4,8×200', 4), match: 'name' }),
+    ] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect([marks(w, 0), marks(w, 1)]).toEqual([['select-success'], ['select-success']])
+    expect([note(w, 0).exists(), note(w, 1).exists()]).toEqual([false, false])
+    expect(sel(w, 1).attributes('title')).toBe('Хомут 4,8×200')                // полное название — подсказкой
+  })
+
+  it('F-1147: не уверены — жёлтая рамка и текст: память другого поставщика; выбран похожий', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [
+      row({ doc_name: 'Гофра 20', material: mat(10, 'Гофра ПВХ 20'), match: 'alias' }),
+      RESULT.items[1],
+    ] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect(marks(w, 0)).toEqual(['select-warning'])
+    expect(note(w, 0).text()).toBe('Гофра ПВХ 20 (м) — запомнено у другого поставщика — проверьте')
+    expect(note(w, 0).classes()).toContain('text-warning')
+    await sel(w, 1).setValue('m:8')
+    expect(marks(w, 1)).toEqual(['select-warning'])
+    expect(note(w, 1).text()).toBe('Труба гофрированная ПВХ 20 мм (шт) — похожее название — проверьте')
+    expect(note(w, 1).classes()).toContain('text-warning')
+  })
+
+  it('F-1147: выбран не предложенный материал — жёлтая рамка, даже если предложенный совпал по названию', async () => {
+    // сейчас сервер шлёт похожие только без совпадения; зелёная рамка — лишь для того материала, что он предложил
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [row({ doc_name: 'Хомут', material: mat(9, 'Хомут', 4),
+      match: 'name', candidates: [{ ...mat(8, 'Хомут нейлоновый', 4), score: 0.7 }] })] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect(marks(w, 0)).toEqual(['select-success'])
+    await sel(w, 0).setValue('m:8')
+    expect(marks(w, 0)).toEqual(['select-warning'])
+    expect(note(w, 0).text()).toBe('Хомут нейлоновый (шт) — похожее название — проверьте')
+  })
+
+  it('F-1147: единица предложенного материала ≠ единице документа — пометка (сервер её больше не шлёт)', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [row({ doc_name: 'Хомут', material: mat(9, 'Хомут', 4), match: 'name' })] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect(marks(w, 0)).toEqual(['select-success'])                         // материал — точно он; единицу — проверить
+    expect(w.find('[data-testid="recognize-unit-note-0"]').text())
+      .toBe('В документе «м», у материала — «шт»: количество вводится в единице материала — проверьте')
+  })
+
+  it('ревью-36 MED-2: единица документа не нашлась в справочнике — у зелёной строки видна единица материала', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [row({ doc_name: 'Болт М8', doc_unit: 'ящик', unit: null,
+      unit_code: null, material: mat(9, 'Болт М8', 4), match: 'name' })] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect(marks(w, 0)).toEqual(['select-success'])
+    expect(w.find('[data-testid="recognize-unit-note-0"]').text())
+      .toBe('В документе «ящик», у материала — «шт»: количество вводится в единице материала — проверьте')
+  })
+
+  it('ревью-36: память другого поставщика — знак «≈», а не «✓» (не только цвет); точное — «✓»', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [
+      row({ doc_name: 'Гофра 20', material: mat(10, 'Гофра ПВХ 20'), match: 'alias' }), RESULT.items[0]] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect(sel(w, 0).find('option[value="m:10"]').text()).toBe('≈ Гофра ПВХ 20')
+    expect(sel(w, 1).find('option[value="m:7"]').text()).toBe('✓ Кабель ВВГнг(А)-LS 3х4')
+  })
+
+  it('ревью-36: «Найти в справочнике…» без выбранного материала — красная рамка, как пустой выбор', async () => {
+    post.mockResolvedValueOnce({ data: RESULT })
+    const w = mountModal()
+    await pickFile(w)
+    await sel(w, 1).setValue('search')
+    expect(marks(w, 1)).toEqual(['select-error'])
+    expect(w.text()).toContain('Выберите материал из справочника')
+  })
+
+  it('F-1147: материал не выбран — красная рамка; выбор пропуска — без подсветки', async () => {
+    post.mockResolvedValueOnce({ data: RESULT })
+    const w = mountModal()
+    await pickFile(w)
+    expect(marks(w, 1)).toEqual(['select-error'])
+    expect(note(w, 1).exists()).toBe(false)
+    await sel(w, 1).setValue('skip')
+    expect(marks(w, 1)).toEqual([])
+  })
+
+  it('F-1147: совпадение, но материал уже в другой строке или в форме — красная рамка, не зелёная', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [RESULT.items[0],
+      row({ doc_name: 'Кабель 3x4 (2)', material: mat(7, 'Кабель ВВГнг(А)-LS 3х4'), match: 'name' })] } })
+    const w = mountModal()
+    await pickFile(w)
+    expect([marks(w, 0), marks(w, 1)]).toEqual([['select-error'], ['select-error']])
+    await sel(w, 1).setValue('skip')
+    expect(marks(w, 0)).toEqual(['select-success'])
+    const w2 = mount(RecognizePhotoModal, {
+      props: { modelValue: true, supplierId: 5, units: UNITS, existingMaterialIds: [7] },
+      global: { stubs: { MaterialSearchSelect: true } }, attachTo: document.body,
+    }) as unknown as W
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [RESULT.items[0]] } })
+    await pickFile(w2)
+    expect(marks(w2, 0)).toEqual(['select-error'])
+  })
+
+  it('F-1147: новый материал — без подсветки и с текстом; не выбрана единица — красная рамка у единицы', async () => {
+    post.mockResolvedValueOnce({ data: { ...RESULT, items: [row({ doc_name: 'Хомут', unit: null })] } })
+    const w = mountModal()
+    await pickFile(w)
+    await sel(w, 0).setValue('new')
+    expect(marks(w, 0)).toEqual([])
+    expect(note(w, 0).text()).toBe('Будет создан материал «Хомут»')
+    const unit = w.find('[data-testid="recognize-unit-0"]')
+    expect(unit.classes()).toContain('select-error')
+    await unit.setValue('4')
+    expect(unit.classes()).not.toContain('select-error')
   })
 
   it('несходящийся итог и неясный НДС — заметные предупреждения; ожидание объявляется диктору', async () => {

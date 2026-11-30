@@ -93,6 +93,19 @@ describe('PurchaseForm · заполнить по фото (F-1143)', () => {
     expect(vm.recognizeTokens).toEqual(['подпись'])
   })
 
+  it('F-1147 ревью-36 MED-1: новый материал в форме не зелёный (зелёный — только точное совпадение в окне «по фото»)', async () => {
+    const w = mountForm()
+    await flushPromises()
+    const vm = w.vm as unknown as Vm
+    vm.onRecognizedApply(applied, { vatRate: 12, file: null, token: 'подпись' })
+    await flushPromises()
+    expect(vm.items.some((r) => r.isNewMaterial && r.material_name === 'Хомут' && r.unit === 4)).toBe(true)
+    expect(w.findAll('.select-success, .input-success')).toHaveLength(0)
+    const searches = w.findAllComponents({ name: 'MaterialSearchSelect' })
+    expect(searches.length).toBeGreaterThan(0)
+    expect(searches.map((c) => !!c.props('isSuccess'))).toEqual(searches.map(() => false))
+  })
+
   it('ревью-33 L8: фото не того формата или больше 10 МБ инструкцией не прикладывается (иначе ошибка после сохранения)', async () => {
     const w = mountForm()
     await flushPromises()
