@@ -56,12 +56,16 @@ describe('Объекты: архив и удаление тестовых (F-110
     vi.restoreAllMocks()
   })
 
-  it('«В архив» — у активного, «Вернуть из архива» — у архивного; право objects.delete', async () => {
+  it('«В архив» — у активного, «Вернуть из архива» — у архивного; только мастер-аккаунт (F-1151)', async () => {
     await mountList()
-    expect([act('archive').permission, act('archive').visible?.(ACTIVE), act('archive').visible?.(ARCHIVED)])
-      .toEqual(['objects.delete', true, false])
-    expect([act('unarchive').permission, act('unarchive').visible?.(ARCHIVED), act('unarchive').visible?.(ACTIVE)])
-      .toEqual(['objects.delete', true, false])
+    expect([act('archive').visible?.(ACTIVE), act('archive').visible?.(ARCHIVED)]).toEqual([true, false])
+    expect([act('unarchive').visible?.(ARCHIVED), act('unarchive').visible?.(ACTIVE)]).toEqual([true, false])
+  })
+
+  it('F-1151: не мастер-аккаунт (руководство) — ни «В архив», ни «Вернуть из архива»', async () => {
+    me.value = { id: 2, is_superuser: false }
+    await mountList()
+    expect([act('archive').visible?.(ACTIVE), act('unarchive').visible?.(ARCHIVED)]).toEqual([false, false])
   })
 
   it('«В архив» спрашивает и снимает активность; «Вернуть» — ставит', async () => {

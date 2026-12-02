@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import { stageSelectOptions } from '@/constants/stages'
+import { DEFAULT_WORK_STATUS, workStatusOptions } from '@/constants/workStatus'
 import { computed, onMounted } from 'vue'
 import { useObjectsStore } from '@/stores/objects'
 import { useEmployeesStore, getResponsibleEmployees } from '@/stores/employees'
@@ -38,11 +39,11 @@ const objectsStore = useObjectsStore()
 const employeesStore = useEmployeesStore()
 const auth = useAuthStore()
 const { handleFormError } = useErrorHandler()
-const { canCreateRequests, hasPermission } = usePermissions()
+const { canCreateRequests } = usePermissions()
 // F-1094 (ревью; ответ владельца 11): архив объекта (активность) — решение руководства, у кого есть право удалять
 // объекты; сервер остальным отвечает 403. Бригадир флажок не видит.
-const canArchiveObject = computed(() =>
-  !!auth.me?.is_superuser || hasPermission('objects.delete') || hasPermission('objects.delete_all'))
+// F-1151 (заказчик 02.12): «в архив может только мастер аккаунт отправить» — и вернуть оттуда (сервер так же)
+const canArchiveObject = computed(() => !!auth.me?.is_superuser)
 
 // Проверка: ограниченный доступ (как requester - может только себе назначать)
 const isLimitedAccess = computed(() => canCreateRequests.value)
@@ -122,6 +123,18 @@ const formConfig = computed<GenericFormConfig<ObjectRequest>>(() => ({
       help: 'Этап строительства самого объекта — он идёт независимо от нас; выберите фактический'
     },
     {
+      // F-1151: статус работ — отдельно от этапа и архива. «Сдача», «Выполнен», «Временно остановлен» сервер
+      // не даст поставить, пока на объекте не возвращён инструмент (ответ — списком «что и у кого»)
+      key: 'work_status',
+      type: 'select',
+      label: 'Статус работ',
+      options: workStatusOptions(),
+      required: true,
+      order: 5.5,
+      width: 'half',
+      help: '«Выполнен» и «Временно остановлен» — только когда весь инструмент с объекта возвращён'
+    },
+    {
       key: 'key_person_contacts',
       type: 'textarea',
       label: 'Контакты',
@@ -191,6 +204,7 @@ const initialFormData = computed<ObjectRequest>(() => {
       // F-1118 (ревью-13): при правке — настоящий ответственный объекта (сервер его бригадиру не меняет, F-1113)
       responsible: props.initial.responsible,
       current_stage: props.initial.current_stage || undefined,
+      work_status: props.initial.work_status || DEFAULT_WORK_STATUS,
       key_person_name: props.initial.key_person_name || '',
       key_person_contacts: props.initial.key_person_contacts || '',
       date_start: props.initial.date_start,
@@ -206,6 +220,7 @@ const initialFormData = computed<ObjectRequest>(() => {
     location_url: undefined,
     responsible: isLimitedAccess.value ? currentUserProfileId : undefined,
     current_stage: undefined, // F-1034: объект берём на любом этапе — предзаполнять нечем, выбор обязателен
+    work_status: DEFAULT_WORK_STATUS,
     key_person_name: '',
     key_person_contacts: '',
     date_start: undefined,

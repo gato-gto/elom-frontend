@@ -68,7 +68,9 @@ describe('ObjectForm · этап работ (F-1034)', () => {
   })
 })
 
-describe('ObjectForm · флажок «Активный объект» только у руководства (F-1094)', () => {
+// F-1151 (заказчик 02.12): «в архив может только мастер аккаунт отправить» — флажок только у суперпользователя;
+// прежнее ожидание «руководство (objects.delete_all) — есть» (F-1094) заменено решением заказчика.
+describe('ObjectForm · флажок «Активный объект» только у мастер-аккаунта (F-1094 → F-1151)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -90,9 +92,16 @@ describe('ObjectForm · флажок «Активный объект» толь�
     expect(shown(w)).toBe(false)
   })
 
-  it('руководство (objects.delete_all) — флажок есть', async () => {
+  it('руководство (objects.delete_all) без мастер-аккаунта — флажка нет', async () => {
     const w = mountForm(existing)
     await seed(['objects.view', 'objects.edit', 'objects.delete', 'objects.delete_all'])
+    expect(shown(w)).toBe(false)
+  })
+
+  it('мастер-аккаунт (суперпользователь) — флажок есть', async () => {
+    const { useAuthStore } = await import('@/stores/auth')
+    const w = mountForm(existing)
+    useAuthStore().me = { id: 1, username: 'master', is_superuser: true } as never
     expect(shown(w)).toBe(true)
   })
 })

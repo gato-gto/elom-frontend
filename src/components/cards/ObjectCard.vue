@@ -1,5 +1,5 @@
 <template>
-  <MobileCard :title="object.name" :badge="object.is_active ? 'Активный' : 'Неактивный'" :badge-class="object.is_active ? 'badge-success' : 'badge-error'" :actions="actions" @action="$emit('action', $event)">
+  <MobileCard :title="object.name" :badge="objectStatusBadge(object).label" :badge-class="objectStatusBadge(object).cls" :actions="actions" @action="$emit('action', $event)">
     <template #content>
       <div class="space-y-2 text-sm">
         <div>
@@ -63,6 +63,7 @@ import { SiteObject } from '@/api/types/objects'
 import MobileCard from '@/components/MobileCard.vue'
 import { useMobileCardHelpers } from '@/composables/useResponsiveTable'
 import { formatDate } from '@/utils/formatters'
+import { objectStatusBadge } from '@/constants/workStatus'
 
 interface Props {
   object: SiteObject

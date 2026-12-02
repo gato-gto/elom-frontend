@@ -14,6 +14,8 @@ export interface SiteObject {
   responsible_name?: string;
   current_stage: string;
   current_stage_display?: string;
+  work_status?: string;          // F-1151: in_progress | completed | suspended
+  work_status_display?: string;
   key_person_name?: string;
   key_person_contacts?: string;
   date_start?: string;
@@ -32,6 +34,7 @@ export interface ObjectRequest {
   location_url?: string;
   responsible?: number;
   current_stage?: string;
+  work_status?: string;
   key_person_name?: string;
   key_person_contacts?: string;
   date_start?: string;
@@ -45,6 +48,7 @@ export interface PatchedObjectRequest {
   location_url?: string;
   responsible?: number;
   current_stage?: string;
+  work_status?: string;
   key_person_name?: string;
   key_person_contacts?: string;
   date_start?: string;
@@ -54,6 +58,7 @@ export interface PatchedObjectRequest {
 // Filter parameters
 export interface ObjectFilterParams extends PaginationParams, SearchParams, OrderingParams {
   is_active?: boolean;
+  work_status?: string;
   responsible?: number;
   date_start?: string;
   date_end?: string;

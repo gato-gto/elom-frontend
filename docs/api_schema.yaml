@@ -2662,6 +2662,24 @@ paths:
         schema:
           type: string
         description: 'Поиск: name|address'
+      - in: query
+        name: work_status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - completed
+            - in_progress
+            - suspended
+        description: |-
+          Статус работ: в работе / выполнен / временно остановлен
+
+          * `in_progress` - В работе
+          * `completed` - Выполнен
+          * `suspended` - Временно остановлен
+        explode: true
+        style: form
       tags:
       - Objects
       security:
@@ -10257,6 +10275,18 @@ components:
         current_stage_display:
           type: string
           readOnly: true
+        work_status:
+          allOf:
+          - $ref: '#/components/schemas/WorkStatusEnum'
+          description: |-
+            Статус работ: в работе / выполнен / временно остановлен
+
+            * `in_progress` - В работе
+            * `completed` - Выполнен
+            * `suspended` - Временно остановлен
+        work_status_display:
+          type: string
+          readOnly: true
         key_person_name:
           type: string
           default: ''
@@ -10307,6 +10337,7 @@ components:
       - updated_at
       - updated_by
       - updated_by_name
+      - work_status_display
     ObjectFileRow:
       type: object
       properties:
@@ -10409,6 +10440,15 @@ components:
             * `rework` - Переделки
             * `acceptance` - Приемка
             * `handover` - Сдача
+        work_status:
+          allOf:
+          - $ref: '#/components/schemas/WorkStatusEnum'
+          description: |-
+            Статус работ: в работе / выполнен / временно остановлен
+
+            * `in_progress` - В работе
+            * `completed` - Выполнен
+            * `suspended` - Временно остановлен
         key_person_name:
           type: string
           default: ''
@@ -11204,6 +11244,15 @@ components:
             * `rework` - Переделки
             * `acceptance` - Приемка
             * `handover` - Сдача
+        work_status:
+          allOf:
+          - $ref: '#/components/schemas/WorkStatusEnum'
+          description: |-
+            Статус работ: в работе / выполнен / временно остановлен
+
+            * `in_progress` - В работе
+            * `completed` - Выполнен
+            * `suspended` - Временно остановлен
         key_person_name:
           type: string
           default: ''
@@ -13599,6 +13648,16 @@ components:
       required:
       - category
       - name
+    WorkStatusEnum:
+      enum:
+      - in_progress
+      - completed
+      - suspended
+      type: string
+      description: |-
+        * `in_progress` - В работе
+        * `completed` - Выполнен
+        * `suspended` - Временно остановлен
     WriteOff:
       type: object
       description: Сериализатор для списаний материалов

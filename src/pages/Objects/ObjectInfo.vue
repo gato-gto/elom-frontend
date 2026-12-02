@@ -105,6 +105,7 @@
 
 <script setup lang="ts">
 import { STAGE_META } from '@/constants/stages'
+import { objectStatusBadge } from '@/constants/workStatus'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { SiteObject as SiteObject } from '@/api/types'
@@ -149,8 +150,9 @@ const canManageFiles = computed(() => {
     || (!!object.value?.responsible && object.value.responsible === me?.profile_id)
 })
 
-const statusLabel = computed(() => (object.value?.is_active ? 'Активный' : 'Неактивный'))
-const statusBadgeClass = computed(() => (object.value?.is_active ? 'badge-success' : 'badge-error'))
+// F-1151: архив или статус работ
+const statusLabel = computed(() => (object.value ? objectStatusBadge(object.value).label : ''))
+const statusBadgeClass = computed(() => (object.value ? objectStatusBadge(object.value).cls : ''))
 const currentStageMeta = computed(() => (object.value?.current_stage ? stageDictionary[object.value.current_stage] : null))
 
 const responsibleName = computed(() => object.value?.responsible_name || 'Не назначен')

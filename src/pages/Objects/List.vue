@@ -33,9 +33,10 @@
       </template>
 
       <!-- Custom column for is_active -->
-      <template #column-is_active="{ value }">
-        <div class="badge" :class="value ? 'badge-success' : 'badge-error'">
-          {{ value ? 'Активный' : 'Неактивный' }}
+      <!-- F-1151: архив или статус работ (В работе / Выполнен / Временно остановлен) -->
+      <template #column-is_active="{ item }">
+        <div class="badge whitespace-nowrap" :class="objectStatusBadge(item).cls">
+          {{ objectStatusBadge(item).label }}
         </div>
       </template>
     </GenericList>
@@ -66,6 +67,7 @@ import { useAuthStore } from '@/stores/auth'
 import { parseApiError } from '@/utils/errorHandler'
 import api from '@/api/client'
 import { endpoints } from '@/api/endpoints'
+import { objectStatusBadge, workStatusOptions } from '@/constants/workStatus'
 
 // Stores
 const router = useRouter()
@@ -95,10 +97,11 @@ const modalTitle = computed(() => {
 
 // Filter options
 const statusOptions = computed(() => [
-  { value: '', label: 'Все статусы' },
-  { value: 'true', label: 'Активные' },
-  { value: 'false', label: 'Неактивные' }
+  { value: '', label: 'Все' },
+  { value: 'true', label: 'Не в архиве' },
+  { value: 'false', label: 'В архиве' }
 ])
+const workStatusFilterOptions = workStatusOptions(true)   // F-1151
 
 // State for responsibles (это EmployeeProfile.id с бэка)
 const responsibles = ref<Array<{ id: number; name: string; objects_count: number }>>([])
@@ -133,7 +136,7 @@ const listConfig = computed<GenericListConfig<SiteObject>>(() => ({
     { key: 'responsible', label: 'Ответственный', sortable: true },
     { key: 'date_start', label: 'Начало (застройщик)', sortable: true },
     { key: 'date_end', label: 'Окончание (застройщик)', sortable: true },
-    { key: 'is_active', label: 'Активность', sortable: true }
+    { key: 'is_active', label: 'Статус', sortable: true }
   ],
   filters: [
     {
@@ -149,9 +152,15 @@ const listConfig = computed<GenericListConfig<SiteObject>>(() => ({
       options: responsibleOptions.value
     },
     {
+      key: 'work_status',
+      type: 'select',
+      label: 'Статус работ',
+      options: workStatusFilterOptions
+    },
+    {
       key: 'is_active',
       type: 'select',
-      label: 'Статус',
+      label: 'Архив',
       options: statusOptions.value
     }
   ],
@@ -169,16 +178,15 @@ const listConfig = computed<GenericListConfig<SiteObject>>(() => ({
     },
     {
       // F-1107 (ответ владельца 3): архив — явным действием (раньше «Удалить» архивировал молча, B13)
+      // F-1151 (заказчик 02.12): в архив и из архива — только мастер-аккаунт
       key: 'archive',
       label: 'В архив',
-      permission: 'objects.delete',
-      visible: (item: SiteObject) => item.is_active
+      visible: (item: SiteObject) => item.is_active && authStore.me?.is_superuser === true
     },
     {
       key: 'unarchive',
       label: 'Вернуть из архива',
-      permission: 'objects.delete',
-      visible: (item: SiteObject) => !item.is_active
+      visible: (item: SiteObject) => !item.is_active && authStore.me?.is_superuser === true
     },
     {
       key: 'delete',

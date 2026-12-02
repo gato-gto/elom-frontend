@@ -195,6 +195,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useToolsStore } from '@/stores/tools'
 import { useEmployeesStore } from '@/stores/employees'
 import { useObjectsStore } from '@/stores/objects'
+import { objectOpenForTools } from '@/constants/workStatus'
 import { useUiStore } from '@/stores/ui'
 import { parseApiError } from '@/utils/errorHandler'
 import type { Tool, ToolBulkCreateRequest, ToolBulkItem, ToolCondition } from '@/api/types/tools'
@@ -260,7 +261,8 @@ const employeeOptions = computed(() =>
 )
 
 const objectOptions = computed(() => 
-  objectsStore.items.map(o => ({
+  // F-1151: на закрытый объект («Сдача», «Выполнен», «Временно остановлен», архив) инструмент не выдаётся
+  objectsStore.items.filter(objectOpenForTools).map(o => ({
     value: o.id,
     label: o.name
   }))
