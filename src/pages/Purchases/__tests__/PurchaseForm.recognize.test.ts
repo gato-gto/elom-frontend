@@ -7,6 +7,8 @@ import RecognizePhotoModal from '@/components/RecognizePhotoModal.vue'
 // F-1143 · «Заполнить по фото» в форме закупки: подстановка подтверждённых строк, НДС, фото документа как
 // инструкция, память соответствий после сохранения. Сеть (api) — внешняя граница, подменена.
 const post = vi.fn()
+// F-1152: функция выключена владельцем, но механизм проверяем включённым
+vi.mock('@/constants/features', () => ({ FEATURES: { recognizePhoto: true } }))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { id: undefined }, query: {} }),
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),

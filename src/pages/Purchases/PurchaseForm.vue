@@ -222,7 +222,8 @@
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3" data-testid="vat-controls">
               <!-- F-1143: позиции по фото документа (предпросмотр → подтверждение → подстановка в эту форму) -->
               <!-- ревью-33 M6: как «Добавить позицию» — не в выполненную закупку и не во время сохранения -->
-              <button v-if="canAddItems" type="button" class="btn btn-sm btn-outline" data-testid="fill-by-photo"
+              <!-- F-1152: выключено владельцем 02.12 (FEATURES.recognizePhoto) -->
+              <button v-if="FEATURES.recognizePhoto && canAddItems" type="button" class="btn btn-sm btn-outline" data-testid="fill-by-photo"
                       :disabled="disabled || saving" @click="recognizeOpen = true">
                 Заполнить по фото
               </button>
@@ -661,6 +662,7 @@ import { calculateItemAmount, calculatePurchaseTotal } from '@/utils/calculation
 import { DEFAULT_VAT_RATE, VAT_RATES, grossToNetPrice, isInvalidDecimal, lineVatIncluded, netToGrossPrice, totalVatIncluded } from '@/utils/vat'  // F-1142
 import { shouldWarnCompletedWithoutReport } from './completionWarning'
 import { deleteMarkedPhotos } from './photoRemoval'
+import { FEATURES } from '@/constants/features'
 import { endpoints } from '@/api/endpoints'
 
 // Props
