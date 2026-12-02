@@ -48,11 +48,31 @@
                     :alt="`Фотоинструкция ${photo.id}`"
                     class="w-full h-24 object-cover rounded-lg border"
                   />
-                  <div class="absolute top-1 right-1">
+                  <div class="absolute top-1 left-1">
                     <span class="badge badge-xs badge-info">Существующее</span>
                   </div>
+                  <!-- F-1150: отметить к удалению (удаляется при «Сохранить») -->
+                  <button
+                    type="button"
+                    class="absolute -top-2 -right-2 btn btn-error btn-xs btn-circle"
+                    aria-label="Удалить фото"
+                    title="Удалить фото"
+                    data-testid="existing-photo-remove"
+                    @click="markExistingPhotoForRemoval(photo, $event)"
+                    :disabled="disabled"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
+            </div>
+
+            <div v-if="removedInstructionPhotos.length > 0" class="mb-4 text-sm text-warning flex flex-wrap items-center gap-2"
+                 data-testid="photos-pending-removal">
+              <span>Будет удалено при сохранении: {{ removedInstructionPhotos.length }}</span>
+              <button type="button" class="btn btn-ghost btn-xs" @click="undoPhotoRemoval('instructions')" :disabled="disabled">Вернуть</button>
             </div>
 
             <!-- New photo previews -->
@@ -127,11 +147,31 @@
                     :alt="`Фотоотчет ${photo.id}`"
                     class="w-full h-24 object-cover rounded-lg border"
                   />
-                  <div class="absolute top-1 right-1">
+                  <div class="absolute top-1 left-1">
                     <span class="badge badge-xs badge-success">Существующий</span>
                   </div>
+                  <!-- F-1150: отметить к удалению (удаляется при «Сохранить») -->
+                  <button
+                    type="button"
+                    class="absolute -top-2 -right-2 btn btn-error btn-xs btn-circle"
+                    aria-label="Удалить фото"
+                    title="Удалить фото"
+                    data-testid="existing-photo-remove"
+                    @click="markExistingPhotoForRemoval(photo, $event)"
+                    :disabled="disabled"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
+            </div>
+
+            <div v-if="removedReportPhotos.length > 0" class="mb-4 text-sm text-warning flex flex-wrap items-center gap-2"
+                 data-testid="photos-pending-removal">
+              <span>Будет удалено при сохранении: {{ removedReportPhotos.length }}</span>
+              <button type="button" class="btn btn-ghost btn-xs" @click="undoPhotoRemoval('report')" :disabled="disabled">Вернуть</button>
             </div>
 
             <!-- New photo previews -->
@@ -620,6 +660,8 @@ import RecognizePhotoModal, { type AppliedRow } from '@/components/RecognizePhot
 import { calculateItemAmount, calculatePurchaseTotal } from '@/utils/calculations'
 import { DEFAULT_VAT_RATE, VAT_RATES, grossToNetPrice, isInvalidDecimal, lineVatIncluded, netToGrossPrice, totalVatIncluded } from '@/utils/vat'  // F-1142
 import { shouldWarnCompletedWithoutReport } from './completionWarning'
+import { deleteMarkedPhotos } from './photoRemoval'
+import { endpoints } from '@/api/endpoints'
 
 // Props
 const props = defineProps<{
@@ -957,6 +999,26 @@ const reportPhotosInput = ref<HTMLInputElement>()
 // Existing photos from the purchase
 const existingInstructionPhotos = ref<PurchasePhoto[]>([])
 const existingReportPhotos = ref<PurchasePhoto[]>([])
+// F-1150: сохранённые фото, отмеченные к удалению (удаляем при «Сохранить», отмена формы их не трогает)
+const removedInstructionPhotos = ref<PurchasePhoto[]>([])
+const removedReportPhotos = ref<PurchasePhoto[]>([])
+
+function markExistingPhotoForRemoval(photo: PurchasePhoto, ev?: Event) {
+  // ревью-38: пометка — несохранённое изменение; окно закупки ловит ввод по всплывающему change (Modal.markDirty)
+  const target = ev?.target as HTMLElement | null
+  target?.dispatchEvent(new Event('change', { bubbles: true }))
+  const [from, to] = photo.type === 'report'
+    ? [existingReportPhotos, removedReportPhotos] : [existingInstructionPhotos, removedInstructionPhotos]
+  from.value = from.value.filter(p => p.id !== photo.id)
+  if (!to.value.some(p => p.id === photo.id)) { to.value.push(photo) }
+}
+
+function undoPhotoRemoval(type: 'instructions' | 'report') {
+  const [back, removed] = type === 'report'
+    ? [existingReportPhotos, removedReportPhotos] : [existingInstructionPhotos, removedInstructionPhotos]
+  back.value = [...back.value, ...removed.value]
+  removed.value = []
+}
 
 // Modal для подтверждения новых материалов
 const confirmNewMaterialsModalOpen = ref(false)
@@ -1433,8 +1495,10 @@ async function onSaved(data: PurchaseRequest) {
     await confirmRecognized(purchaseId)   // F-1143: память соответствий (строки, подставленные по фото)
     
     // 4. Загрузка фотоинструкций
+    let uploadFailed = 0   // F-1150: не загрузилось новое — старые (отмеченные) не удаляем
     if (instructionPhotos.value.length > 0) {
       const { uploaded, failed } = await uploadPhotos(purchaseId, instructionPhotos.value, 'instructions')
+      uploadFailed += failed
       
       if (uploaded > 0) {
         ui.toast({ 
@@ -1449,7 +1513,26 @@ async function onSaved(data: PurchaseRequest) {
     
     // 5. Загрузка фотоотчетов (только при редактировании и статусе "completed")
     if (isEdit.value && data.status === 'completed' && reportPhotos.value.length > 0) {
-      await uploadPhotos(purchaseId, reportPhotos.value, 'report')
+      uploadFailed += (await uploadPhotos(purchaseId, reportPhotos.value, 'report')).failed
+    }
+
+    // 5b. F-1150: удаляем отмеченные сохранённые фото ПОСЛЕ загрузки новых (замена ошибочного фото): не загрузилось
+    // новое — старое не трогаем (иначе закупка осталась бы без фото). Фотоотчёты — только если их раздел виден
+    // (статус «Выполнено»): скрытые пометки не исполняем (ревью-38).
+    const marked = [
+      ...removedInstructionPhotos.value,
+      ...(data.status === 'completed' ? removedReportPhotos.value : []),
+    ].map(p => p.id)
+    if (isEdit.value && marked.length > 0) {
+      if (uploadFailed > 0) {
+        ui.toast({ type: 'error', text: 'Новые фото загрузились не все — старые фото не удалены' })
+      } else {
+        const { failed } = await deleteMarkedPhotos(
+          marked, photoId => api.delete(endpoints.purchases.deletePhoto(purchaseId, photoId)))
+        if (failed.length > 0) {
+          ui.toast({ type: 'error', text: `Не удалось удалить фото: ${failed.length}` })
+        }
+      }
     }
     
     // 6. Фото-отчёт при завершении — ОПЦИОНАЛЕН (D-019/F-302): НЕ блокируем завершение.
