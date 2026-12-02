@@ -56,8 +56,8 @@ utils/       вспомогательные функции
   `footer`, управляется через `v-model`.
 
 RBAC встроен в kit: видимость действий (создание, экспорт) и разделов управляется
-компонентами `PermissionGuard`, `PermissionButton`, `PermissionSection` и данными
-эндпоинта `rbac/my-permissions/`.
+`src/composables/usePermissions.ts` / `src/utils/permissions.ts` (поле `permission` у действий
+GenericList) и данными эндпоинта `rbac/my-permissions/`.
 
 ## Дизайн-язык
 

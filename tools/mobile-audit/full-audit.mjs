@@ -19,7 +19,6 @@ import fs from 'fs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d }
 const BASE = arg('--base', 'https://elom.uz')
-const API = arg('--api', 'https://api.elom.uz/api/v1')
 const OUT = arg('--out', '/tmp/claude-0/-opt/60866a76-1ef8-4cd0-a2b1-96f474b5295d/scratchpad/mobile-findings.json')
 const TOKS = JSON.parse(fs.readFileSync(arg('--toks', '/tmp/claude-0/-opt/60866a76-1ef8-4cd0-a2b1-96f474b5295d/scratchpad/role-toks.json'), 'utf8'))
 const ADMIN = TOKS.qa_admin
@@ -41,7 +40,7 @@ const PAGES = [...LIST_PAGES, ...OTHER_PAGES, ...FORM_PAGES]
 // in-page measurement — returns raw issues for the current DOM
 const MEASURE = () => {
   const out = { overflow: null, wideEls: [], smallTaps: [], zoomInputs: [], tinyText: [], lowContrast: [], mobileSort: null }
-  const vw = window.innerWidth, vh = window.innerHeight
+  const vw = window.innerWidth
   const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && el.offsetParent !== null }
   const label = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || (el.textContent || '').trim().slice(0, 30) || el.tagName.toLowerCase())
   const sel = (el) => { const c = (el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className) || ''; return el.tagName.toLowerCase() + (typeof c === 'string' && c ? '.' + c.trim().split(/\s+/).slice(0, 2).join('.') : '') }

@@ -103,7 +103,8 @@ src/
 - ✅ **PermissionFilter** - фильтры с условным отображением
 - ✅ **PermissionGuard** (улучшен) - условный рендеринг с поддержкой сложных условий
 - ✅ **permissionActions** утилиты - создание конфигураций действий для списков
-- ✅ Полная документация: [PERMISSION_COMPONENTS.md](../src/docs/PERMISSION_COMPONENTS.md)
+- ⛔ 02.12.2026 F-1153: компоненты PermissionButton/Section/Filter/Guard и permissionActions удалены как
+  неиспользуемые (ни одна страница их не подключала); права в UI — `usePermissions` / `utils/permissions.ts`.
 
 ### 🛠️ Улучшенная обработка ошибок (Январь 2026):
 - ✅ Детальные сообщения об ошибках вместо общих "Validation error"

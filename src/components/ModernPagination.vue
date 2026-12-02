@@ -9,30 +9,6 @@
 
     <!-- Навигация по страницам -->
     <div class="pagination-nav">
-      <!-- Первая страница -->
-<!--      <button-->
-<!--        class="pagination-btn pagination-btn-nav"-->
-<!--        :disabled="currentPage === 1"-->
-<!--        @click="goToPage(1)"-->
-<!--        title="Первая страница"-->
-<!--      >-->
-<!--        <svg class="pagination-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">-->
-<!--          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />-->
-<!--        </svg>-->
-<!--      </button>-->
-
-      <!-- Предыдущая страница -->
-<!--      <button-->
-<!--        class="pagination-btn pagination-btn-nav"-->
-<!--        :disabled="currentPage === 1"-->
-<!--        @click="goToPage(currentPage - 1)"-->
-<!--        title="Предыдущая страница"-->
-<!--      >-->
-<!--        <svg class="pagination-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">-->
-<!--          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />-->
-<!--        </svg>-->
-<!--      </button>-->
-
       <!-- Номера страниц -->
       <div class="pagination-pages">
         <template v-for="page in visiblePages" :key="page">
@@ -47,36 +23,12 @@
           <span v-else class="pagination-ellipsis">...</span>
         </template>
       </div>
-
-      <!-- Следующая страница -->
-<!--      <button-->
-<!--        class="pagination-btn pagination-btn-nav"-->
-<!--        :disabled="currentPage === totalPages"-->
-<!--        @click="goToPage(currentPage + 1)"-->
-<!--        title="Следующая страница"-->
-<!--      >-->
-<!--        <svg class="pagination-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">-->
-<!--          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />-->
-<!--        </svg>-->
-<!--      </button>-->
-
-      <!-- Последняя страница -->
-<!--      <button-->
-<!--        class="pagination-btn pagination-btn-nav"-->
-<!--        :disabled="currentPage === totalPages"-->
-<!--        @click="goToPage(totalPages)"-->
-<!--        title="Последняя страница"-->
-<!--      >-->
-<!--        <svg class="pagination-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">-->
-<!--          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />-->
-<!--        </svg>-->
-<!--      </button>-->
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 
 interface Props {
   currentPage: number
@@ -102,7 +54,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>()
 
-const jumpPage = ref<number | null>(null)
 
 // Вычисляемые свойства
 const startItem = computed(() => {
@@ -167,23 +118,6 @@ const goToPage = (page: number) => {
   }
 }
 
-// const handlePageSizeChange = (event: Event) => { // Не используется
-//   const target = event.target as HTMLSelectElement
-//   const newSize = parseInt(target.value)
-//   emit('page-size-change', newSize)
-// }
-
-// const handleJumpToPage = () => { // Не используется
-//   if (jumpPage.value && jumpPage.value >= 1 && jumpPage.value <= props.totalPages) {
-//     goToPage(jumpPage.value)
-//     jumpPage.value = null
-//   }
-// }
-
-// Сброс jumpPage при изменении текущей страницы
-watch(() => props.currentPage, () => {
-  jumpPage.value = null
-})
 </script>
 
 <style scoped>
@@ -234,34 +168,6 @@ watch(() => props.currentPage, () => {
   font-variant-numeric: tabular-nums;
 }
 
-.pagination-size-selector {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.size-label {
-  color: hsl(var(--tx-2));
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.size-select {
-  padding: 0.375rem 0.75rem;
-  border: 1px solid hsl(var(--b3));
-  border-radius: 0.25rem;
-  background: hsl(var(--b1));
-  color: hsl(var(--bc));
-  font-size: 0.875rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.size-select:focus {
-  outline: none;
-  border-color: hsl(var(--p));
-  box-shadow: 0 0 0 2px hsl(var(--p) / 0.3);
-}
-
 .pagination-nav {
   display: flex;
   align-items: center;
@@ -305,11 +211,6 @@ watch(() => props.currentPage, () => {
   cursor: not-allowed;
 }
 
-.pagination-btn-nav {
-  width: 2.5rem;
-  height: 2.5rem;
-}
-
 .pagination-btn-page {
   width: 2.5rem;
   height: 2.5rem;
@@ -322,16 +223,6 @@ watch(() => props.currentPage, () => {
   box-shadow: 0 1px 2px rgba(14, 20, 23, 0.06);
 }
 
-.pagination-btn-jump {
-  padding: 0.5rem 1rem;
-  height: auto;
-}
-
-.pagination-icon {
-  width: 1rem;
-  height: 1rem;
-}
-
 .pagination-ellipsis {
   display: flex;
   align-items: center;
@@ -340,39 +231,6 @@ watch(() => props.currentPage, () => {
   height: 2.5rem;
   color: hsl(var(--tx-3));
   font-weight: 500;
-}
-
-.pagination-jump {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.jump-label {
-  color: hsl(var(--tx-2));
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.jump-input {
-  width: 4rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid hsl(var(--b3));
-  border-radius: 0.25rem;
-  background: hsl(var(--b1));
-  color: hsl(var(--bc));
-  font-size: 0.875rem;
-  text-align: center;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.jump-input:focus {
-  outline: none;
-  border-color: hsl(var(--p));
-  box-shadow: 0 0 0 2px hsl(var(--p) / 0.3);
 }
 
 /* Тёмная тема наследуется через токены (--b1/--b2/--b3/--bc/--p) —
@@ -388,22 +246,11 @@ watch(() => props.currentPage, () => {
   .pagination-nav {
     gap: 0.25rem;
   }
-  
-  .pagination-btn-nav,
+
   .pagination-btn-page {
     width: 2rem;
     height: 2rem;
     font-size: 0.75rem;
-  }
-  
-  .pagination-icon {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  
-  .pagination-jump {
-    flex-direction: column;
-    gap: 0.5rem;
   }
 }
 </style>

@@ -32,11 +32,9 @@ export const useRbacStore = defineStore('rbac', () => {
     error.value = null
     
     try {
-      console.log('[RBAC Store] Fetching roles from:', endpoints.rbac.roles.list)
       const { data } = await api.get<Role[] | { count: number; results: Role[]; next: string | null; previous: string | null }>(
         endpoints.rbac.roles.list
       )
-      console.log('[RBAC Store] Roles received:', data)
       
       // ✅ API может возвращать как массив, так и пагинированный объект
       let rolesArray: Role[] = []
@@ -47,7 +45,6 @@ export const useRbacStore = defineStore('rbac', () => {
       }
       
       roles.value = rolesArray
-      console.log('[RBAC Store] Roles stored:', roles.value.length, roles.value)
     } catch (err: any) {
       const parsedError = parseApiError(err)
       error.value = parsedError.detail
@@ -62,9 +59,8 @@ export const useRbacStore = defineStore('rbac', () => {
   /**
    * Загрузить роли пользователя
    * @param userId - ID пользователя
-   * @param includeInactive - Не используется (оставлено для обратной совместимости)
    */
-  const fetchUserRoles = async (userId: number, includeInactive: boolean = false): Promise<UserRoleAssignment[]> => {
+  const fetchUserRoles = async (userId: number): Promise<UserRoleAssignment[]> => {
     loading.value = true
     error.value = null
     
@@ -78,7 +74,6 @@ export const useRbacStore = defineStore('rbac', () => {
       // Обрабатываем пагинированный ответ или обычный массив
       const roles = Array.isArray(data) ? data : (data?.results || [])
       userRoles.value[userId] = roles
-      console.log(`[RBAC Store] Fetched ${roles.length} user roles for user ${userId} (includeInactive: ${includeInactive})`)
       return roles
     } catch (err: any) {
       const parsedError = parseApiError(err)
@@ -103,16 +98,12 @@ export const useRbacStore = defineStore('rbac', () => {
         role_id: roleId,
         ...(expiresAt && { expires_at: expiresAt })
       }
-      
-      console.log('[RBAC Store] Assigning role:', { userId, roleId, payload })
-      
+
       const { data } = await api.post<UserRoleAssignment>(
         endpoints.rbac.userRoles.create,
         payload
       )
-      
-      console.log('[RBAC Store] Role assigned successfully:', data)
-      
+
       // Обновляем локальный кэш
       if (!userRoles.value[userId]) {
         userRoles.value[userId] = []
@@ -123,11 +114,9 @@ export const useRbacStore = defineStore('rbac', () => {
       if (existingIndex !== -1) {
         // Обновляем существующую запись
         userRoles.value[userId][existingIndex] = data
-        console.log('[RBAC Store] Updated existing role in cache')
       } else {
         // Добавляем новую запись
         userRoles.value[userId].push(data)
-        console.log('[RBAC Store] Added new role to cache, total:', userRoles.value[userId].length)
       }
       
       return data
@@ -153,16 +142,12 @@ export const useRbacStore = defineStore('rbac', () => {
     error.value = null
     
     try {
-      console.log('[RBAC Store] Revoking role:', { userRoleId, userId })
       
       await api.delete(endpoints.rbac.userRoles.delete(userRoleId))
-      
-      console.log('[RBAC Store] Role revoked successfully')
-      
+
       // ✅ Упрощено: обновляем локальный кэш - удаляем запись (is_active больше не используется)
       if (userRoles.value[userId]) {
         userRoles.value[userId] = userRoles.value[userId].filter(ur => ur.id !== userRoleId)
-        console.log('[RBAC Store] Removed role from cache, remaining:', userRoles.value[userId].length)
       }
       
       // Очищаем кэш для этого пользователя, чтобы при следующем запросе данные обновились
@@ -182,11 +167,11 @@ export const useRbacStore = defineStore('rbac', () => {
   /**
    * Получить роли пользователя (из кэша или загрузить)
    */
-  const getUserRoles = async (userId: number, forceReload: boolean = false, includeInactive: boolean = true): Promise<UserRoleAssignment[]> => {
+  const getUserRoles = async (userId: number, forceReload: boolean = false): Promise<UserRoleAssignment[]> => {
     if (!forceReload && userRoles.value[userId]) {
       return userRoles.value[userId]
     }
-    return await fetchUserRoles(userId, includeInactive)
+    return await fetchUserRoles(userId)
   }
 
   /**

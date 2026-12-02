@@ -39,7 +39,6 @@ export function detectTruncation(
   config: { url?: string; params?: unknown; method?: string },
   data: unknown,
   notify: (text: string) => void,
-  // eslint-disable-next-line no-console -- намеренно: сигнал в прод-консоль (см. докстринг)
   log: (msg: string) => void = (m) => console.error(m),
 ): boolean {
   if (config.method && config.method.toLowerCase() !== 'get') { return false }

@@ -19,7 +19,6 @@ export default defineConfig({
       '.git',
       '.cache',
       'tests/e2e/**',
-      'e2e/**',
       '**/*.spec.ts'
     ],
     coverage: {

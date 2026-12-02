@@ -404,7 +404,7 @@ const chartStats = computed(() => {
 })
 
 function handleChartDownload() {
-  console.log('Chart download requested')
+  // ChartContainer сам скачивает картинку; здесь реагировать не на что
 }
 
 onMounted(load)

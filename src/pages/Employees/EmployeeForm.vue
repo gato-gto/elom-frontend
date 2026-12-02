@@ -286,7 +286,7 @@ onMounted(async () => {
   if (props.initial?.id && canManageUserRoles.value) {
     try {
       // ✅ Загружаем ВСЕ роли (включая неактивные) для правильного отображения
-      await rbacStore.getUserRoles(props.initial.id, false, true) // forceReload=false, includeInactive=true
+      await rbacStore.getUserRoles(props.initial.id)
       
       // ✅ Упрощено: is_active больше не используется - получаем все назначенные роли
       const userRoles = rbacStore.userRoles[props.initial.id] || []
@@ -336,7 +336,7 @@ async function handleSubmit(formData: EmployeeRequest) {
     if (canManageUserRoles.value && userId && selectedRoleIds.value !== undefined) {
       try {
         // Get current user roles
-        await rbacStore.getUserRoles(userId, true, true) // Force reload, includeInactive=true
+        await rbacStore.getUserRoles(userId, true)
         const currentUserRoles = rbacStore.getActiveUserRoles(userId)
         // Используем role_id, если есть, иначе role.id
         const currentRoleIds = currentUserRoles
@@ -399,7 +399,6 @@ async function handleSubmit(formData: EmployeeRequest) {
                 })
                 
                 if (alreadyAssigned) {
-                  console.log(`[EmployeeForm] Role ${roleId} is already assigned, skipping`)
                   continue
                 }
                 
@@ -430,7 +429,6 @@ async function handleSubmit(formData: EmployeeRequest) {
                 })
                 
                 if (alreadyAssigned) {
-                  console.log(`[EmployeeForm] Role ${roleId} is already assigned, skipping`)
                   continue
                 }
                 

@@ -200,7 +200,6 @@ const logout = async () => {
     await router.push('/login')
   } catch (error) {
     resetLeaveBypass()
-    // eslint-disable-next-line no-console
     if (typeof console !== 'undefined' && console.error) { console.error('Logout error:', error) }
     ui.toast({ type: 'error', text: 'Ошибка при выходе' })
   }

@@ -3,34 +3,6 @@ import { mount } from '@vue/test-utils'
 import GenericList from '../GenericList.vue'
 import type { GenericListConfig } from '@/types/generic'
 
-// Mock composables
-vi.mock('@/composables/useGenericList', () => ({
-  useGenericList: () => ({
-    items: [
-      { id: 1, name: 'Item 1', status: 'active' },
-      { id: 2, name: 'Item 2', status: 'inactive' }
-    ],
-    loading: false,
-    error: null,
-    pagination: {
-      page: 1,
-      pageSize: 20,
-      count: 2,
-      totalPages: 1
-    },
-    filters: { search: '', status: '' },
-    selectedItems: [],
-    handleSearch: vi.fn(),
-    handleFilter: vi.fn(),
-    handleSort: vi.fn(),
-    handlePageChange: vi.fn(),
-    handleSelectItem: vi.fn(),
-    handleSelectAll: vi.fn(),
-    handleExport: vi.fn(),
-    handleBulkAction: vi.fn()
-  })
-}))
-
 describe('GenericList', () => {
   const mockConfig: GenericListConfig<any> = {
     title: 'Test List',

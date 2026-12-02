@@ -50,7 +50,7 @@ describe('WriteOffForm: остаток в форме = проверка серв
     await vm.loadCurrentBalance(item)
     const balanceCalls = getMock.mock.calls.filter((c) => c[1]?.params?.material_id === 100)
     expect(balanceCalls.length).toBeGreaterThan(0)
-    for (const c of balanceCalls) expect(c[1].params.exclude_writeoff).toBe(42)
+    for (const c of balanceCalls) { expect(c[1].params.exclude_writeoff).toBe(42) }
     expect(item.currentBalance).toBe(10)
   })
 

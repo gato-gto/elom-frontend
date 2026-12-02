@@ -197,10 +197,6 @@ const {
 // Computed
 const sortedFields = computed(() => {
   const fields = [...props.config.fields].sort((a, b) => (a.order || 0) - (b.order || 0))
-  const materialField = fields.find(f => f.key === 'material')
-  if (materialField) {
-    console.log('GenericForm sortedFields - material field options:', materialField.options?.length || 0)
-  }
   return fields
 })
 

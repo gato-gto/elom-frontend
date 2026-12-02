@@ -1,0 +1,375 @@
+{
+  "src/App.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/api/__tests__/client.test.ts": {
+    "@typescript-eslint/no-explicit-any": 9
+  },
+  "src/api/client.ts": {
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/components/ChartContainer.vue": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/components/ExportButton.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/FormField.vue": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/components/GenericForm.vue": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/components/GenericList.vue": {
+    "@typescript-eslint/no-explicit-any": 16
+  },
+  "src/components/MaterialSearchSelect.vue": {
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/components/MobileCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/PermissionAssignment.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/components/QuickAddWorkItem.vue": {
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/components/RoleAssignment.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/components/__tests__/ChangePasswordModal.test.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/components/__tests__/DecimalInput.test.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/components/__tests__/GenericForm.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/__tests__/GenericList.d030rules.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 2
+  },
+  "src/components/__tests__/GenericList.export.test.ts": {
+    "@typescript-eslint/no-explicit-any": 7
+  },
+  "src/components/__tests__/GenericList.test.ts": {
+    "@typescript-eslint/no-explicit-any": 11
+  },
+  "src/components/__tests__/ImportEstimateModal.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 3
+  },
+  "src/components/__tests__/MaterialSearchSelect.test.ts": {
+    "@typescript-eslint/no-explicit-any": 12,
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/components/__tests__/RecognizePhotoModal.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 2
+  },
+  "src/components/cards/BalanceCard.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/components/cards/EmployeeCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/EstimateCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/MaterialCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/MaterialCategoryCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/ObjectCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/PurchaseCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/StockCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/SupplierCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/UnitCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/components/cards/WriteOffCard.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/composables/__tests__/useGenericForm.test.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/composables/__tests__/useUrlFilters.sync.test.ts": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/composables/useErrorHandler.ts": {
+    "@typescript-eslint/no-explicit-any": 6,
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/composables/useGenericForm.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/composables/useUrlFilters.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/constants/__tests__/workStatus.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/pages/Employees/EmployeeForm.vue": {
+    "@typescript-eslint/no-explicit-any": 12
+  },
+  "src/pages/Estimates/Catalog.vue": {
+    "@typescript-eslint/no-explicit-any": 6,
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/pages/Estimates/EstimateForm.vue": {
+    "@typescript-eslint/no-non-null-assertion": 5,
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/pages/Estimates/EstimateInfo.vue": {
+    "@typescript-eslint/no-non-null-assertion": 2
+  },
+  "src/pages/Estimates/EstimateList.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Estimates/__tests__/Catalog.presets.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 2
+  },
+  "src/pages/Estimates/__tests__/Catalog.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 2
+  },
+  "src/pages/Estimates/__tests__/EstimateForm.presets.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 6
+  },
+  "src/pages/Estimates/__tests__/EstimateForm.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 5
+  },
+  "src/pages/Login.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Materials/Categories/CategoryInfo.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Materials/MaterialBulkForm.vue": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/pages/Materials/MaterialForm.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Objects/ObjectForm.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/Objects/__tests__/ObjectInfo.test.ts": {
+    "@typescript-eslint/no-explicit-any": 12,
+    "@typescript-eslint/no-non-null-assertion": 4
+  },
+  "src/pages/Purchases/List.vue": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/pages/Purchases/PurchaseForm.vue": {
+    "@typescript-eslint/no-explicit-any": 32,
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/pages/Purchases/__tests__/PurchaseForm.test.ts": {
+    "@typescript-eslint/no-explicit-any": 21
+  },
+  "src/pages/Purchases/__tests__/PurchaseInfo.invoice-qty.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/RBAC/List.vue": {
+    "@typescript-eslint/no-explicit-any": 6
+  },
+  "src/pages/RBAC/RoleForm.vue": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/pages/Reports/ByMaterial.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/ByObject.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/ByPeriod.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/ByResponsible.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/__tests__/ByMaterial.grandTotal.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/__tests__/ByMaterial.legend.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/__tests__/ByPeriod.chart.test.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/Reports/__tests__/ByPeriod.grandTotal.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Reports/__tests__/ByPeriod.pagination.test.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/pages/Reports/__tests__/filterActive.test.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/Stocks/Balances.vue": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/pages/Stocks/List.vue": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/pages/Suppliers/SupplierForm.vue": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/pages/Tools/List.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/Tools/ToolBulkAddForm.vue": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/pages/Tools/ToolIssueForm.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/Tools/__tests__/ToolIssueForm.closedObjects.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 3
+  },
+  "src/pages/WriteOffs/List.vue": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/pages/WriteOffs/WriteOffByBalanceForm.vue": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/pages/WriteOffs/WriteOffForm.vue": {
+    "@typescript-eslint/no-explicit-any": 11,
+    "@typescript-eslint/no-non-null-assertion": 4
+  },
+  "src/pages/WriteOffs/__tests__/WriteOffByBalanceForm.filter.test.ts": {
+    "@typescript-eslint/no-explicit-any": 8
+  },
+  "src/pages/WriteOffs/__tests__/WriteOffForm.test.ts": {
+    "@typescript-eslint/no-explicit-any": 13
+  },
+  "src/pages/__tests__/Login.test.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/stores/__tests__/archivePeriods.test.ts": {
+    "@typescript-eslint/no-explicit-any": 7
+  },
+  "src/stores/__tests__/auth.changePassword.test.ts": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/stores/__tests__/base.test.ts": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/stores/__tests__/employees.responsible.test.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/stores/__tests__/getMaterialsInStock.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/__tests__/materials.test.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/__tests__/objects.test.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/stores/__tests__/purchaseStatusLogic.test.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/stores/__tests__/tools.test.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/stores/__tests__/writeOffs.test.ts": {
+    "@typescript-eslint/no-explicit-any": 12
+  },
+  "src/stores/archivePeriods.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/auth.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/stores/balances.ts": {
+    "@typescript-eslint/no-explicit-any": 8
+  },
+  "src/stores/base.ts": {
+    "@typescript-eslint/no-explicit-any": 15
+  },
+  "src/stores/employees.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/materialCategories.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "src/stores/materials.ts": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/stores/objects.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/permissions.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/purchases.ts": {
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "src/stores/rbac.ts": {
+    "@typescript-eslint/no-explicit-any": 9
+  },
+  "src/stores/toolIssues.ts": {
+    "@typescript-eslint/no-explicit-any": 8
+  },
+  "src/stores/tools.ts": {
+    "@typescript-eslint/no-explicit-any": 10
+  },
+  "src/stores/workCategories.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/stores/workItems.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/test/architecture.guards.test.ts": {
+    "@typescript-eslint/no-non-null-assertion": 4
+  },
+  "src/test/setup.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/test/utils.ts": {
+    "@typescript-eslint/no-explicit-any": 18
+  },
+  "src/types/generic.ts": {
+    "@typescript-eslint/no-explicit-any": 24
+  },
+  "src/types/router.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "src/utils/__tests__/export.test.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/utils/chartUtils.ts": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "src/utils/debounce.ts": {
+    "@typescript-eslint/no-explicit-any": 6
+  },
+  "src/utils/errorHandler.ts": {
+    "@typescript-eslint/no-explicit-any": 13
+  },
+  "src/utils/estimateCalc.ts": {
+    "@typescript-eslint/no-non-null-assertion": 1
+  },
+  "src/utils/export.ts": {
+    "@typescript-eslint/no-explicit-any": 17
+  },
+  "src/utils/permissions.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "src/utils/polyfills.ts": {
+    "@typescript-eslint/no-explicit-any": 24
+  },
+  "tests/e2e/tools-comprehensive.spec.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  }
+}

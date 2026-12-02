@@ -331,9 +331,6 @@ function selectCustomMaterial() {
 function handleFocus() {
   // Не открываем dropdown автоматически при фокусе
   // Пользователь должен начать печатать, чтобы увидеть результаты
-  // if (searchQuery.value.length >= 2) {
-  //   showDropdown.value = true
-  // }
 }
 
 function handleBlur() {

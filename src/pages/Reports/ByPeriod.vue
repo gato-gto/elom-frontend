@@ -177,7 +177,7 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import api from '@/api/client'
 import endpoints, { buildQuery } from '@/api/endpoints'
-import { formatCurrency, formatDate, formatDateWithOptions, formatMonthYear, formatNumberWithOptions } from '@/utils/formatters'
+import { formatCurrency, formatDate, formatDateWithOptions, formatMonthYear } from '@/utils/formatters'
 
 // Expose formatDate to template
 const formatDateFn = formatDate
@@ -456,7 +456,7 @@ const chartStats = computed(() => {
 })
 
 function handleChartDownload() {
-  console.log('Chart download requested')
+  // ChartContainer сам скачивает картинку; здесь реагировать не на что
 }
 
 onMounted(load)

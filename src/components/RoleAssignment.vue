@@ -206,7 +206,7 @@ onMounted(async () => {
   // Неактивные роли можно будет увидеть и реактивировать
   if (props.userId) {
     try {
-      await rbacStore.getUserRoles(props.userId, false, true) // forceReload=false, includeInactive=true для редактирования
+      await rbacStore.getUserRoles(props.userId)
       // Получаем все роли (активные и неактивные) для отображения
       const allUserRoles = rbacStore.userRoles[props.userId] || []
       

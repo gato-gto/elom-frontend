@@ -430,7 +430,6 @@ function updateChart() {
   try {
     chartContainer.value.createChart(config)
   } catch (error) {
-    // eslint-disable-next-line no-console
     if (typeof console !== 'undefined' && console.error) { console.error('Error creating chart:', error) }
   }
 }
@@ -481,7 +480,7 @@ const chartStats = computed(() => {
 })
 
 function handleChartDownload() {
-  console.log('Chart download requested')
+  // ChartContainer сам скачивает картинку; здесь реагировать не на что
 }
 
 onMounted(async () => {

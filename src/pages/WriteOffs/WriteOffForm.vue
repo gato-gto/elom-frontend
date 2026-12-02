@@ -494,11 +494,6 @@ const objectOptions = computed(() => {
   return [{ value: 0, label: '— выберите объект —' }, ...opts]
 })
 
-// Проверка, есть ли только один объект
-const hasSingleObject = computed(() => {
-  const objects = (objectsStore.items as SiteObject[]).filter((obj: SiteObject) => obj.is_active)
-  return objects.length === 1
-})
 
 const responsibleOptions = ref([
   { value: 0, label: '— выберите ответственного —' }
@@ -846,9 +841,9 @@ function getUnitName(unitId: number) {
 
 // F-1044 (B10): списать можно не больше available (сервер проверяет минимум на эту и последующие даты).
 function exceedsAvailable(item: WriteOffItem): boolean {
-  if (item.currentBalance === null || !item.material) return false
+  if (item.currentBalance === null || !item.material) { return false }
   const qty = parseFloat(normalizeDecimalInput(String(item.quantity)))
-  if (isNaN(qty) || qty <= 0) return false
+  if (isNaN(qty) || qty <= 0) { return false }
   return qty > (item.available ?? item.currentBalance)
 }
 

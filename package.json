@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "node scripts/lint-gate.mjs && vue-tsc -b && vite build",
+    "lint:gate": "node scripts/lint-gate.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",

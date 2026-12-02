@@ -824,7 +824,6 @@ async function uploadPurchasePhoto(purchaseId: number, file: File, type: 'instru
         'Content-Type': 'multipart/form-data'
       }
     })
-    console.log('Photo uploaded successfully:', response.data)
     return response.data
   } catch (error: any) {
     console.error('Error uploading photo:', error)
@@ -1376,18 +1375,11 @@ async function uploadPhotos(
 ): Promise<{ uploaded: number, failed: number }> {
   let uploadedCount = 0
   let failedCount = 0
-  
-  if (import.meta.env.DEV) {
-    console.log(`Uploading ${type} photos:`, photos.length, 'photos for purchase', purchaseId)
-  }
-  
+
   for (const photo of photos) {
     try {
       await uploadPurchasePhoto(purchaseId, photo, type)
       uploadedCount++
-      if (import.meta.env.DEV) {
-        console.log(`Successfully uploaded ${type} photo:`, photo.name)
-      }
     } catch (error) {
       failedCount++
       if (import.meta.env.DEV) {
@@ -1416,11 +1408,7 @@ async function createOrUpdatePurchase(purchaseData: PurchaseRequest): Promise<nu
   } else {
     // Режим создания
     const newPurchase = await purchasesStore.create(purchaseData)
-    
-    if (import.meta.env.DEV) {
-      console.log('Created purchase response:', newPurchase)
-    }
-    
+
     purchaseId = newPurchase?.id
     
     // Проверяем, что ответ содержит id
@@ -1431,9 +1419,6 @@ async function createOrUpdatePurchase(purchaseData: PurchaseRequest): Promise<nu
       throw new Error('Failed to get purchase ID from API response')
     }
     
-    if (import.meta.env.DEV) {
-      console.log('Created purchase with ID:', purchaseId)
-    }
   }
   
   return purchaseId
@@ -1966,8 +1951,6 @@ onMounted(() => {
     padding: 0.5rem;
   }
 }
-
-
 
 textarea.textarea[rows="1"],textarea.textarea[rows="2"] {
     min-height: auto !important;

@@ -36,7 +36,6 @@
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "src/test/**/*",
-    "e2e/**/*",
     "node_modules"
   ]
 }

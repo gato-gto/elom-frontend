@@ -13,19 +13,6 @@ import GenericList from '../GenericList.vue'
 import { usePermissionsStore } from '@/stores/permissions'
 import type { GenericListConfig } from '@/types/generic'
 
-vi.mock('@/composables/useGenericList', () => ({
-  useGenericList: () => ({
-    items: [{ id: 1, name: 'A' }],
-    loading: false,
-    error: null,
-    pagination: { page: 1, pageSize: 20, count: 1, totalPages: 1 },
-    filters: {},
-    selectedItems: [],
-    handleSearch: vi.fn(), handleFilter: vi.fn(), handleSort: vi.fn(),
-    handlePageChange: vi.fn(), handleSelectItem: vi.fn(), handleSelectAll: vi.fn(),
-    handleExport: vi.fn(), handleBulkAction: vi.fn(),
-  }),
-}))
 
 const config: GenericListConfig<{ id: number; name: string }> = {
   title: 'Закупки',
